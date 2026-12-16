@@ -1,21 +1,44 @@
----
+version: "2"
 run:
-  timeout: 3m
   build-tags:
     - integration
-
 linters:
   enable:
-    - misspell
-    - goimports
-    - revive
-    - gofmt
     - godot
-
-issues:
-  exclude-rules:
-    # Exclude unused parameter checks from the noop logger for readability
-    - path: internal/log/log.go
-      linters:
-        - revive
-      text: "unused-parameter: parameter '(\\w+)' seems to be unused, .*"
+    - misspell
+    - revive
+  settings:
+    staticcheck:
+      # Style (ST*) and quickfix (QF*) checks were not enforced by golangci-lint v1.
+      checks: ["all", "-ST*", "-QF*"]
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # TODO: migrate to ListWithContext/WatchWithContext.
+      - linters:
+          - staticcheck
+        path: internal/app/kubecontroller/retriever.go
+        text: SA1019
+      - linters:
+          - revive
+        path: internal/log/log.go
+        text: 'unused-parameter: parameter ''(\w+)'' seems to be unused, .*'
+    paths:
+      - third_party$
+      - builtin$
+      - ^examples/
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - ^examples/

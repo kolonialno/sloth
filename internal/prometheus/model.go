@@ -117,7 +117,7 @@ func validatePromAnnotKey(fl validator.FieldLevel) bool {
 		return false
 	}
 
-	return prommodel.LabelName(k).IsValid()
+	return prommodel.LegacyValidation.IsValidLabelName(k)
 }
 
 // validatePromLabel implements validator.CustomTypeFunc by validating
@@ -128,7 +128,7 @@ func validatePromLabelKey(fl validator.FieldLevel) bool {
 		return false
 	}
 
-	return prommodel.LabelName(k).IsValid() && k != prommodel.MetricNameLabel
+	return prommodel.LegacyValidation.IsValidLabelName(k) && k != prommodel.MetricNameLabel
 }
 
 // validatePromLabelValue implements validator.CustomTypeFunc by validating
@@ -168,7 +168,7 @@ func validatePromExpression(fl validator.FieldLevel) bool {
 		return false
 	}
 
-	_, err = promqlparser.ParseExpr(tplB.String())
+	_, err = promqlparser.NewParser(promqlparser.Options{}).ParseExpr(tplB.String())
 	return err == nil
 }
 

@@ -70,6 +70,15 @@ func TestModelValidationSpec(t *testing.T) {
 			},
 		},
 
+		"Native histogram trim operators in the SLI query should be valid.": {
+			slo: func() prometheus.SLOGroup {
+				s := getGoodSLOGroup()
+				s.SLOs[0].SLI.Events.TotalQuery = `histogram_count(sum(rate(http_request_duration_seconds[{{ .window }}]))) - histogram_count(sum(rate(http_request_duration_seconds[{{ .window }}])) </ 0.5)`
+				s.SLOs[0].SLI.Events.ErrorQuery = `histogram_count(sum(rate(http_request_duration_seconds[{{ .window }}])) >/ 0.5)`
+				return s
+			},
+		},
+
 		"SLOs must exist.": {
 			slo: func() prometheus.SLOGroup {
 				s := getGoodSLOGroup()

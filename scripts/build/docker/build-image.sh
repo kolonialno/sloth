@@ -16,6 +16,8 @@ IMAGE_TAG_ARCH="${IMAGE}:${VERSION}-${ARCH}"
 # Build image.
 echo "Building image ${IMAGE_TAG_ARCH}..."
 docker build \
+    --provenance=false \
+    --sbom=false \
     --build-arg VERSION="${VERSION}" \
     --build-arg ARCH="${ARCH}" \
     -t "${IMAGE_TAG_ARCH}" \
